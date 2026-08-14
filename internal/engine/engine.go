@@ -28,10 +28,10 @@ func (s EmissionSource) String() string {
 type BatchStatus string
 
 const (
-	StatusOK        BatchStatus = "ok"
-	StatusExcluded  BatchStatus = "excluded"
-	StatusExempt    BatchStatus = "exempt"
-	StatusError     BatchStatus = "error"
+	StatusOK       BatchStatus = "ok"
+	StatusExcluded BatchStatus = "excluded"
+	StatusExempt   BatchStatus = "exempt"
+	StatusError    BatchStatus = "error"
 )
 
 type PrecursorContribution struct {
@@ -44,65 +44,65 @@ type PrecursorContribution struct {
 }
 
 type BatchCalculation struct {
-	BatchID             string                  `json:"batch_id"`
-	HSCode              string              `json:"hs_code"`
-	Status              BatchStatus           `json:"status"`
-	Category            *config.Category       `json:"category,omitempty"`
-	CategoryName        string                `json:"category_name,omitempty"`
-	ExcludedReason      string                `json:"excluded_reason,omitempty"`
-	Error               string                `json:"error,omitempty"`
+	BatchID        string           `json:"batch_id"`
+	HSCode         string           `json:"hs_code"`
+	Status         BatchStatus      `json:"status"`
+	Category       *config.Category `json:"category,omitempty"`
+	CategoryName   string           `json:"category_name,omitempty"`
+	ExcludedReason string           `json:"excluded_reason,omitempty"`
+	Error          string           `json:"error,omitempty"`
 
-	WeightTonnes        float64               `json:"weight_tonnes"`
-	OriginCountry       string                `json:"origin_country"`
-	Importer            string                `json:"importer"`
-	Supplier            string                `json:"supplier,omitempty"`
-	DeclarationDate     string                `json:"declaration_date"`
-	Quarter             config.Quarter        `json:"quarter,omitempty"`
+	WeightTonnes    float64        `json:"weight_tonnes"`
+	OriginCountry   string         `json:"origin_country"`
+	Importer        string         `json:"importer"`
+	Supplier        string         `json:"supplier,omitempty"`
+	DeclarationDate string         `json:"declaration_date"`
+	Quarter         config.Quarter `json:"quarter,omitempty"`
 
-	DirectEmission      float64               `json:"direct_emission_tco2e"`
-	IndirectEmission    float64               `json:"indirect_emission_tco2e"`
-	PrecursorEmissions  []PrecursorContribution `json:"precursor_emissions,omitempty"`
-	TotalEmbeddedEmission float64             `json:"total_embedded_emission_tco2e"`
-	EmissionSource      string                `json:"emission_source"`
+	DirectEmission        float64                 `json:"direct_emission_tco2e"`
+	IndirectEmission      float64                 `json:"indirect_emission_tco2e"`
+	PrecursorEmissions    []PrecursorContribution `json:"precursor_emissions,omitempty"`
+	TotalEmbeddedEmission float64                 `json:"total_embedded_emission_tco2e"`
+	EmissionSource        string                  `json:"emission_source"`
 
-	FreeAllocationRate  float64               `json:"free_allocation_rate"`
-	EmissionAfterFree   float64               `json:"emission_after_free_allocation_tco2e"`
+	FreeAllocationRate float64 `json:"free_allocation_rate"`
+	EmissionAfterFree  float64 `json:"emission_after_free_allocation_tco2e"`
 
-	RawPaidCarbonAmount   *float64            `json:"-"`
-	RawPaidCarbonCurrency *string             `json:"-"`
-	PaidCarbonInOrigin    float64             `json:"paid_carbon_in_origin,omitempty"`
-	PaidCarbonCurrencyOut string              `json:"paid_carbon_currency,omitempty"`
-	ExchangeRate          float64             `json:"exchange_rate,omitempty"`
-	PaidCarbonEUR         float64             `json:"paid_carbon_eur,omitempty"`
-	CreditEmission        float64             `json:"credit_emission_tco2e,omitempty"`
+	RawPaidCarbonAmount   *float64 `json:"-"`
+	RawPaidCarbonCurrency *string  `json:"-"`
+	PaidCarbonInOrigin    float64  `json:"paid_carbon_in_origin,omitempty"`
+	PaidCarbonCurrencyOut string   `json:"paid_carbon_currency,omitempty"`
+	ExchangeRate          float64  `json:"exchange_rate,omitempty"`
+	PaidCarbonEUR         float64  `json:"paid_carbon_eur,omitempty"`
+	CreditEmission        float64  `json:"credit_emission_tco2e,omitempty"`
 
-	PayableEmission     float64               `json:"payable_emission_tco2e"`
-	CarbonPrice         float64               `json:"carbon_price_eur_per_t"`
-	CostEUR             float64               `json:"cost_eur"`
+	PayableEmission float64 `json:"payable_emission_tco2e"`
+	CarbonPrice     float64 `json:"carbon_price_eur_per_t"`
+	CostEUR         float64 `json:"cost_eur"`
 
-	IsExempt            bool                  `json:"is_exempt"`
-	ExemptionReason     string                `json:"exemption_reason,omitempty"`
-	ImporterYearlyTotal float64               `json:"importer_yearly_total_tonnes,omitempty"`
+	IsExempt            bool    `json:"is_exempt"`
+	ExemptionReason     string  `json:"exemption_reason,omitempty"`
+	ImporterYearlyTotal float64 `json:"importer_yearly_total_tonnes,omitempty"`
 }
 
 type GroupSummary struct {
-	GroupKey          string  `json:"group_key"`
-	BatchCount        int     `json:"batch_count"`
-	TotalWeight       float64 `json:"total_weight_tonnes"`
-	TotalEmission     float64 `json:"total_embedded_emission_tco2e"`
-	TotalPayable      float64 `json:"total_payable_emission_tco2e"`
-	TotalCost         float64 `json:"total_cost_eur"`
+	GroupKey      string  `json:"group_key"`
+	BatchCount    int     `json:"batch_count"`
+	TotalWeight   float64 `json:"total_weight_tonnes"`
+	TotalEmission float64 `json:"total_embedded_emission_tco2e"`
+	TotalPayable  float64 `json:"total_payable_emission_tco2e"`
+	TotalCost     float64 `json:"total_cost_eur"`
 }
 
 type CalculationResult struct {
-	Batches          []BatchCalculation   `json:"batches"`
-	ByQuarter        []GroupSummary       `json:"summary_by_quarter"`
-	ByCategory       []GroupSummary       `json:"summary_by_category"`
-	BySupplier       []GroupSummary       `json:"summary_by_supplier"`
-	Totals           GroupSummary         `json:"totals"`
-	Warnings         []string             `json:"warnings,omitempty"`
-	Errors           []string             `json:"errors,omitempty"`
-	HasFatalError    bool                 `json:"has_fatal_error"`
+	Batches       []BatchCalculation `json:"batches"`
+	ByQuarter     []GroupSummary     `json:"summary_by_quarter"`
+	ByCategory    []GroupSummary     `json:"summary_by_category"`
+	BySupplier    []GroupSummary     `json:"summary_by_supplier"`
+	Totals        GroupSummary       `json:"totals"`
+	Warnings      []string           `json:"warnings,omitempty"`
+	Errors        []string           `json:"errors,omitempty"`
+	HasFatalError bool               `json:"has_fatal_error"`
 }
 
 type Engine struct {
@@ -118,6 +118,13 @@ func (e *Engine) Calculate(pr *declaration.ParseResult) (*CalculationResult, err
 	result := &CalculationResult{}
 	for _, w := range pr.Warnings {
 		result.Warnings = append(result.Warnings, fmt.Sprintf("[%s] %s", w.BatchID, w.Message))
+	}
+	for _, validationErr := range pr.ValidationErrors {
+		result.Errors = append(result.Errors, fmt.Sprintf("[%s] %s", validationErr.BatchID, validationErr.Message))
+	}
+	if e.strict && len(pr.ValidationErrors) > 0 {
+		result.HasFatalError = true
+		return result, fmt.Errorf("invalid declarations: %w", pr.ValidationErrors)
 	}
 
 	for i := range pr.Declarations {
@@ -144,16 +151,16 @@ func (e *Engine) Calculate(pr *declaration.ParseResult) (*CalculationResult, err
 
 func (e *Engine) calcBatch(d *declaration.Declaration) BatchCalculation {
 	bc := BatchCalculation{
-		BatchID:              d.BatchID,
-		HSCode:               d.HSCode,
-		WeightTonnes:         d.WeightTonnes,
-		OriginCountry:        d.OriginCountry,
-		Importer:             d.Importer,
-		Supplier:             d.Supplier,
-		DeclarationDate:      d.DeclarationDate,
-		Status:               StatusOK,
-		FreeAllocationRate:   e.cfg.FreeAllocationRate,
-		RawPaidCarbonAmount:  d.PaidCarbonAmount,
+		BatchID:               d.BatchID,
+		HSCode:                d.HSCode,
+		WeightTonnes:          d.WeightTonnes,
+		OriginCountry:         d.OriginCountry,
+		Importer:              d.Importer,
+		Supplier:              d.Supplier,
+		DeclarationDate:       d.DeclarationDate,
+		Status:                StatusOK,
+		FreeAllocationRate:    e.cfg.FreeAllocationRate,
+		RawPaidCarbonAmount:   d.PaidCarbonAmount,
 		RawPaidCarbonCurrency: d.PaidCarbonCurrency,
 	}
 
