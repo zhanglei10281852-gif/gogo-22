@@ -16,18 +16,18 @@ import (
 )
 
 type Declaration struct {
-	BatchID             string     `json:"batch_id"`
-	HSCode              string     `json:"hs_code"`
-	WeightTonnes        float64    `json:"weight_tonnes"`
-	OriginCountry       string     `json:"origin_country"`
-	MeasuredIntensity   *float64   `json:"measured_intensity,omitempty"`
-	PaidCarbonAmount    *float64   `json:"paid_carbon_amount,omitempty"`
-	PaidCarbonCurrency  *string    `json:"paid_carbon_currency,omitempty"`
-	Importer            string     `json:"importer"`
-	DeclarationDate     string     `json:"declaration_date"`
-	Supplier            string     `json:"supplier,omitempty"`
+	BatchID            string   `json:"batch_id"`
+	HSCode             string   `json:"hs_code"`
+	WeightTonnes       float64  `json:"weight_tonnes"`
+	OriginCountry      string   `json:"origin_country"`
+	MeasuredIntensity  *float64 `json:"measured_intensity,omitempty"`
+	PaidCarbonAmount   *float64 `json:"paid_carbon_amount,omitempty"`
+	PaidCarbonCurrency *string  `json:"paid_carbon_currency,omitempty"`
+	Importer           string   `json:"importer"`
+	DeclarationDate    string   `json:"declaration_date"`
+	Supplier           string   `json:"supplier,omitempty"`
 
-	parsedDate          *time.Time `json:"-"`
+	parsedDate *time.Time `json:"-"`
 }
 
 type ParseWarning struct {
@@ -36,8 +36,36 @@ type ParseWarning struct {
 }
 
 type ParseResult struct {
-	Declarations []Declaration  `json:"declarations"`
-	Warnings     []ParseWarning `json:"warnings"`
+	Declarations     []Declaration     `json:"declarations"`
+	Warnings         []ParseWarning    `json:"warnings"`
+	ValidationErrors []ValidationError `json:"validation_errors,omitempty"`
+}
+
+// ValidationError describes a single declaration row that failed validation.
+type ValidationError struct {
+	BatchID string   `json:"batch_id"`
+	Errors  []string `json:"errors"`
+}
+
+// ValidationErrorList aggregates every invalid declaration row found while
+// loading in strict mode. It is returned together with a ParseResult that
+// holds only the valid declarations, so callers can both fail fast and
+// inspect exactly what was rejected.
+type ValidationErrorList struct {
+	Errors []ValidationError
+}
+
+func (e *ValidationErrorList) Error() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%d 条申报数据校验失败:", len(e.Errors))
+	for _, ve := range e.Errors {
+		label := ve.BatchID
+		if label == "" {
+			label = "(无批次号)"
+		}
+		fmt.Fprintf(&b, "\n  - %s: %s", label, strings.Join(ve.Errors, "; "))
+	}
+	return b.String()
 }
 
 func (d *Declaration) Validate(strict bool) []string {
@@ -148,6 +176,9 @@ func loadJSON(path string, strict bool) (*ParseResult, error) {
 		return nil, fmt.Errorf("parse declaration json: %w", err)
 	}
 	validateAll(&result, strict)
+	if strict && len(result.ValidationErrors) > 0 {
+		return &result, &ValidationErrorList{Errors: result.ValidationErrors}
+	}
 	return &result, nil
 }
 
@@ -186,17 +217,24 @@ func loadCSV(path string, strict bool) (*ParseResult, error) {
 		}
 		if err != nil {
 			if strict {
-				return nil, fmt.Errorf("line %d: %w", lineNum, err)
+				result.ValidationErrors = append(result.ValidationErrors, ValidationError{
+					BatchID: decl.BatchID,
+					Errors:  []string{fmt.Sprintf("line %d: %v", lineNum, err)},
+				})
+			} else {
+				result.Warnings = append(result.Warnings, ParseWarning{
+					BatchID: decl.BatchID,
+					Message: fmt.Sprintf("line %d skipped: %v", lineNum, err),
+				})
 			}
-			result.Warnings = append(result.Warnings, ParseWarning{
-				BatchID: getField(rec, idx, "batch_id"),
-				Message: fmt.Sprintf("line %d skipped: %v", lineNum, err),
-			})
 			continue
 		}
 		result.Declarations = append(result.Declarations, decl)
 	}
 	validateAll(&result, strict)
+	if strict && len(result.ValidationErrors) > 0 {
+		return &result, &ValidationErrorList{Errors: result.ValidationErrors}
+	}
 	return &result, nil
 }
 
@@ -283,12 +321,10 @@ func validateAll(result *ParseResult, strict bool) {
 		for i := range result.Declarations {
 			errs := result.Declarations[i].Validate(true)
 			if len(errs) > 0 {
-				for _, e := range errs {
-					result.Warnings = append(result.Warnings, ParseWarning{
-						BatchID: result.Declarations[i].BatchID,
-						Message: fmt.Sprintf("validation error: %s", e),
-					})
-				}
+				result.ValidationErrors = append(result.ValidationErrors, ValidationError{
+					BatchID: result.Declarations[i].BatchID,
+					Errors:  errs,
+				})
 			} else {
 				valid = append(valid, result.Declarations[i])
 			}

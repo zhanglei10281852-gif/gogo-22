@@ -1,0 +1,60 @@
+Go result repository container validation
+task_id: 22
+task_type: bugfix
+platform: linux/arm64
+image: gomark-task-22-arm64-parent:728c0d32cb11
+started_at: 2026-08-15T07:34:45.076Z
+finished_at: 2026-08-15T07:41:40.537Z
+status: pass
+verification_1: expected_exit=1; actual_exit=1; matched=true; command=go test ./internal/declaration . -run "^(TestLoadFromFileStrictReturnsStructuredValidationErrors|TestLoadFromFileNonStrictKeepsDeclarationsAndWarns|TestRunStrictRejectsInvalidDeclarationsWithoutReport|TestRunNonStrictWarnsAndCompletes)$" -count=1 -v
+
+===== command 1 =====
+phase: bug_reproduction
+$ docker run --rm --network none --platform linux/arm64 --mount type=bind,source=E:\gomark\tmp\task-package-22-0b0a9fc8-d34b-4f4d-8ae0-975eb7de4b21\trusted-test.patch,target=/tmp/gomark-trusted-test.patch,readonly -e GOTOOLCHAIN=local -e GOPROXY=off -e GOSUMDB=off gomark-task-22-arm64-parent:728c0d32cb11 bash -c set -o pipefail
+git apply --check /tmp/gomark-trusted-test.patch >/dev/null || exit 97
+git apply /tmp/gomark-trusted-test.patch >/dev/null || exit 98
+cd '/app'
+echo "$ go test ./internal/declaration . -run \"^(TestLoadFromFileStrictReturnsStructuredValidationErrors|TestLoadFromFileNonStrictKeepsDeclarationsAndWarns|TestRunStrictRejectsInvalidDeclarationsWithoutReport|TestRunNonStrictWarnsAndCompletes)$\" -count=1 -v"
+go test ./internal/declaration . -run "^(TestLoadFromFileStrictReturnsStructuredValidationErrors|TestLoadFromFileNonStrictKeepsDeclarationsAndWarns|TestRunStrictRejectsInvalidDeclarationsWithoutReport|TestRunNonStrictWarnsAndCompletes)$" -count=1 -v
+cwd: E:\gomark\tmp\task-package-22-0b0a9fc8-d34b-4f4d-8ae0-975eb7de4b21\parent-source
+actual_exit: 1
+--- stdout ---
+$ go test ./internal/declaration . -run "^(TestLoadFromFileStrictReturnsStructuredValidationErrors|TestLoadFromFileNonStrictKeepsDeclarationsAndWarns|TestRunStrictRejectsInvalidDeclarationsWithoutReport|TestRunNonStrictWarnsAndCompletes)$" -count=1 -v
+=== RUN   TestLoadFromFileStrictReturnsStructuredValidationErrors
+=== RUN   TestLoadFromFileStrictReturnsStructuredValidationErrors/json
+    declaration_test.go:64: strict load succeeded for invalid declarations
+=== RUN   TestLoadFromFileStrictReturnsStructuredValidationErrors/csv
+    declaration_test.go:64: strict load succeeded for invalid declarations
+--- FAIL: TestLoadFromFileStrictReturnsStructuredValidationErrors (0.06s)
+    --- FAIL: TestLoadFromFileStrictReturnsStructuredValidationErrors/json (0.05s)
+    --- FAIL: TestLoadFromFileStrictReturnsStructuredValidationErrors/csv (0.01s)
+=== RUN   TestLoadFromFileNonStrictKeepsDeclarationsAndWarns
+=== RUN   TestLoadFromFileNonStrictKeepsDeclarationsAndWarns/json
+    declaration_test.go:92: ParseResult must expose structured ValidationErrors
+=== RUN   TestLoadFromFileNonStrictKeepsDeclarationsAndWarns/csv
+    declaration_test.go:92: ParseResult must expose structured ValidationErrors
+--- FAIL: TestLoadFromFileNonStrictKeepsDeclarationsAndWarns (0.01s)
+    --- FAIL: TestLoadFromFileNonStrictKeepsDeclarationsAndWarns/json (0.00s)
+    --- FAIL: TestLoadFromFileNonStrictKeepsDeclarationsAndWarns/csv (0.00s)
+FAIL
+FAIL	cbamcalc/internal/declaration	0.244s
+=== RUN   TestRunStrictRejectsInvalidDeclarationsWithoutReport
+=== RUN   TestRunStrictRejectsInvalidDeclarationsWithoutReport/json
+    main_test.go:62: strict CLI returned success for invalid declarations
+=== RUN   TestRunStrictRejectsInvalidDeclarationsWithoutReport/csv
+    main_test.go:62: strict CLI returned success for invalid declarations
+--- FAIL: TestRunStrictRejectsInvalidDeclarationsWithoutReport (0.07s)
+    --- FAIL: TestRunStrictRejectsInvalidDeclarationsWithoutReport/json (0.06s)
+    --- FAIL: TestRunStrictRejectsInvalidDeclarationsWithoutReport/csv (0.01s)
+=== RUN   TestRunNonStrictWarnsAndCompletes
+=== RUN   TestRunNonStrictWarnsAndCompletes/json
+=== RUN   TestRunNonStrictWarnsAndCompletes/csv
+--- PASS: TestRunNonStrictWarnsAndCompletes (0.01s)
+    --- PASS: TestRunNonStrictWarnsAndCompletes/json (0.01s)
+    --- PASS: TestRunNonStrictWarnsAndCompletes/csv (0.00s)
+FAIL
+FAIL	cbamcalc	0.252s
+FAIL
+
+--- stderr ---
+
